@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Services\ElasticsearchService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class ProductController extends Controller
 {
@@ -15,70 +16,77 @@ class ProductController extends Controller
         $this->elasticservice = $elasticservice;
     }
 
-    // LISTAR TODOS (MySQL)
     public function index()
     {
-        return response()->json(Product::all());
+        return response()->json(Product::paginate(10));
     }
 
-    // BUSCA (Elasticsearch)
     public function search(Request $request)
     {
         $query = $request->query('query');
         if (!$query) return response()->json([]);
-        
-        $results = $this->elasticservice->search($query);
-        $products = collect($results['hits']['hits'] ?? [])->map(function ($hit) {
-            return array_merge(['id' => $hit['_id']], $hit['_source']);
-        });
 
-        return response()->json($products);
+        // Cache por 60 segundos com chave baseada na busca
+        $cacheKey = 'search_' . md5($query . serialize($request->all()));
+
+        return Cache::remember($cacheKey, 60, function () use ($query) {
+            $results = $this->elasticservice->search($query);
+            return collect($results['hits']['hits'] ?? [])->map(function ($hit) {
+                return array_merge(['id' => $hit['_id']], $hit['_source']);
+            });
+        });
     }
 
-    // CRIAR
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string',
+            'name' => 'required|string|min:3',
             'description' => 'required|string',
             'sku' => 'required|string|unique:products',
             'category' => 'required|string',
-            'price' => 'required|numeric',
+            'price' => 'required|numeric|min:0.01',
         ]);
 
         $product = Product::create($data);
-        $this->elasticservice->indexProduct($product); // Sincroniza
+        $this->elasticservice->indexProduct($product);
 
         return response()->json($product, 201);
     }
 
-    // VER UM
     public function show(Product $product)
     {
-        return response()->json($product);
+        // Cache individual por 120 segundos
+        return Cache::remember("product_{$product->id}", 120, function () use ($product) {
+            return $product;
+        });
     }
 
-    // ATUALIZAR
     public function update(Request $request, Product $product)
     {
         $data = $request->validate([
-            'name' => 'string',
+            'name' => 'string|min:3',
             'description' => 'string',
             'category' => 'string',
-            'price' => 'numeric',
+            'price' => 'numeric|min:0.01',
         ]);
 
         $product->update($data);
-        $this->elasticservice->indexProduct($product); // Atualiza no Elastic
+        $this->elasticservice->indexProduct($product);
 
+        // Invalida o cache
+        Cache::forget("product_{$product->id}");
+        
         return response()->json($product);
     }
 
-    // DELETAR
     public function destroy(Product $product)
     {
-        $this->elasticservice->deleteProduct($product); // Remove do Elastic
-        $product->delete(); // Remove do MySQL
+        $this->elasticservice->deleteProduct($product);
+        
+        // Invalida o cache
+        Cache::forget("product_{$product->id}");
+        
+        $product->delete();
 
         return response()->json(null, 204);
     }

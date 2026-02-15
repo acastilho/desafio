@@ -7,20 +7,20 @@ use App\Services\ElasticsearchService;
 
 class ProductObserver
 {
-    public function __construct(protected ElasticsearchService $elasticsearchService) {}
+    protected $elasticservice;
 
-    public function created(Product $product): void
+    public function __construct(ElasticsearchService $elasticservice)
     {
-        $this->elasticsearchService->indexProduct($product);
+        $this->elasticservice = $elasticservice;
     }
 
-    public function updated(Product $product): void
+    public function saved(Product $product)
     {
-        $this->elasticsearchService->indexProduct($product);
+        $this->elasticservice->indexProduct($product);
     }
 
-    public function deleted(Product $product): void
+    public function deleted(Product $product)
     {
-        $this->elasticsearchService->deleteProduct($product);
+        $this->elasticservice->deleteProduct($product);
     }
 }
