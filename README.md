@@ -26,3 +26,4 @@ Durante o desenvolvimento em ambiente com hardware limitado (4GB RAM), foram apl
 - `POST /api/products` - Cria e indexa
 - `PUT /api/products/{id}` - Atualiza banco e índice
 - `DELETE /api/products/{id}` - Remove de ambos
+# desafio
