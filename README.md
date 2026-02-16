@@ -31,7 +31,9 @@ Credenciais: Usuário sail | Senha password
 Crie um bucket chamado products.
 
 📡 Endpoints e Testes de Funcionalidade
+
 1️⃣ CRUD de Produtos (MySQL + Sync Elastic)
+
 POST /api/products: Criação de produto com validação e indexação automática.
 
 PUT /api/products/{id}: Atualização com invalidação automática de cache e reindexação.
