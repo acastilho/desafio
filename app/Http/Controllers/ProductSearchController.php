@@ -17,15 +17,23 @@ class ProductSearchController extends Controller
 
     public function search(Request $request)
     {
-        $query = $request->input('query');
-        $cacheKey = "search_results_" . md5($query);
+        // Criar uma chave única de cache baseada em todos os parâmetros da query
+        $cacheKey = 'search_' . md5(json_encode($request->all()));
 
-        return Cache::remember($cacheKey, 60, function () use ($query) {
-            $results = $this->elasticsearch->search($query);
-            
-            // Se o retorno já for um array (como no nosso Mock do teste), 
-            // apenas retornamos ele.
-            return is_array($results) ? $results : $results->asArray();
+        return Cache::remember($cacheKey, 60, function () use ($request) {
+            $params = [
+                'q' => $request->get('q'),
+                'category' => $request->get('category'),
+                'min_price' => $request->get('min_price'),
+                'max_price' => $request->get('max_price'),
+                'status' => $request->get('status', 'active'),
+                'sort' => $request->get('sort', 'created_at'),
+                'order' => $request->get('order', 'desc'),
+                'page' => $request->get('page', 1),
+                'per_page' => 10
+            ];
+
+            return $this->elasticsearch->search($params);
         });
     }
 }
