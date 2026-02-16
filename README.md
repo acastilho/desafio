@@ -40,12 +40,14 @@ GET /api/products/{id}: Busca por ID com suporte a cache (TTL 60-120s).
 
 DELETE /api/products/{id}: Remoção lógica/física com limpeza de todos os drivers.
 
+
 2️⃣ Busca Avançada (Elasticsearch + Redis)
 GET /api/products/search?query=Monitor
 
 Fuzzy Search: Tente buscar por "Montor" e o sistema encontrará "Monitor".
 
 Cache-Aside: A primeira busca consulta o Elastic; as subsequentes (até a próxima alteração) são servidas pelo Redis.
+
 
 3️⃣ Upload de Imagem (AWS S3 Simulado)
 POST /api/products/{id}/image: Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
@@ -56,8 +58,11 @@ A suíte de testes de feature garante a integridade de todas as rotas e a persis
 Bash
 
 ./vendor/bin/sail test tests/Feature/ProductTest.php
+
+
 Nota Técnica: Utilizamos SQLite em memória (:memory:) para a execução dos testes.
 Justificativa: Isso garante velocidade no pipeline de CI/CD, isolamento total de estado entre os testes e independe de serviços externos estarem populados.
+
 
 🧠 Decisões de Arquitetura (Nível Sênior)
 Service Pattern: Toda a complexidade do Elasticsearch foi encapsulada em App\Services\ElasticsearchService.
