@@ -75,3 +75,10 @@ Resiliência: O sistema está preparado para falhas parciais (ex: se o Elastic e
 
 Cloud Ready: O uso de MinIO com o driver s3 permite que a aplicação seja migrada para a AWS real apenas alterando as variáveis de ambiente, sem mudar uma linha de código.
 
+
+## 🛠 CI/CD (GitHub Actions)
+O projeto conta com um pipeline de Integração Contínua que:
+- Sobe containers temporários de **MySQL, Redis e Elasticsearch** no ambiente do GitHub.
+- Instala dependências e valida a sintaxe do PHP.
+- Executa a suíte de testes automatizados a cada `push` ou `pull request`.
+
