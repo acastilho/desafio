@@ -17,9 +17,9 @@ API REST robusta desenvolvida com **Laravel 11**, focada em alta disponibilidade
 1. **Subir os containers:**
    
    ./vendor/bin/sail up -d
-Configurar o Banco e Índices:
 
-Bash
+
+Configurar o Banco e Índices:
 
 
    ./vendor/bin/sail artisan migrate
@@ -71,7 +71,8 @@ Nota Técnica: Utilizamos SQLite em memória (:memory:) para a execução dos te
 Justificativa: Isso garante velocidade no pipeline de CI/CD, isolamento total de estado entre os testes e independe de serviços externos estarem populados.
 
 
-🧠 Decisões de Arquitetura (Nível Sênior)
+🧠 Decisões de Arquitetura
+
 Service Pattern: Toda a complexidade do Elasticsearch foi encapsulada em App\Services\ElasticsearchService.
 
 Invalidação de Cache: Implementada de forma proativa. Qualquer alteração (Update/Delete) dispara um Cache::flush() para evitar dados obsoletos (stale data).
