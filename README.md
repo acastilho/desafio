@@ -15,13 +15,13 @@ API REST robusta desenvolvida com **Laravel 11**, focada em alta disponibilidade
 ## 🚀 Como Rodar o Projeto
 
 1. **Subir os containers:**
-   ```bash
+   
    ./vendor/bin/sail up -d
 Configurar o Banco e Índices:
 
 Bash
 
-   ```bash
+
    ./vendor/bin/sail artisan migrate
 
 Configurar o MinIO (S3):
@@ -36,7 +36,7 @@ Crie um bucket chamado products.
 
 1️⃣ CRUD de Produtos (MySQL + Sync Elastic)
 
-   ```bash
+
    POST /api/products: Criação de produto com validação e indexação automática.
 
    PUT /api/products/{id}: Atualização com invalidação automática de cache e reindexação.
@@ -47,7 +47,7 @@ Crie um bucket chamado products.
 
 
 2️⃣ Busca Avançada (Elasticsearch + Redis)
-   ```bash
+
    GET /api/products/search?query=Monitor
 
 
@@ -57,13 +57,13 @@ Cache-Aside: A primeira busca consulta o Elastic; as subsequentes (até a próxi
 
 
 3️⃣ Upload de Imagem (AWS S3 Simulado)
-   ```bash
+
    POST /api/products/{id}/image: Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
 
 🧪 Testes Automatizados (PHPUnit)
 A suíte de testes de feature garante a integridade de todas as rotas e a persistência correta dos UUIDs.
 
-   ```bash
+
    ./vendor/bin/sail test tests/Feature/ProductTest.php
 
 
