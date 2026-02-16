@@ -1,40 +1,70 @@
-# API de Catálogo de Produtos - Challenge
+# API de Catálogo de Produtos - Desafio Técnico (Sênior)
 
-API robusta desenvolvida em **Laravel 11** com foco em performance e escalabilidade.
+API REST robusta desenvolvida com **Laravel 11**, focada em alta disponibilidade, performance de busca e escalabilidade.
 
-## 🛠 Arquitetura & Tech Stack
-- **Banco de Dados**: MySQL 8.0 com UUIDs (Primary Keys).
-- **Motor de Busca**: Elasticsearch (Fuzzy Search & Indexação Síncrona).
-- **Cache**: Redis para otimização de buscas repetitivas.
-- **Storage**: MinIO (S3 Compatible) para gestão de imagens de produtos.
-- **Ambiente**: Docker (Laravel Sail).
+## 🛠 Tech Stack e Infraestrutura
+- **PHP 8.2+** & **Laravel 11**
+- **MySQL 8**: Persistência relacional com uso de **UUID** como Primary Key.
+- **Elasticsearch**: Motor de busca para filtros avançados e busca textual (Fuzzy Search).
+- **Redis**: Camada de cache para resultados de busca e detalhes de produtos.
+- **MinIO (S3 Compatible)**: Object Storage para armazenamento de imagens, simulando ambiente AWS.
+- **Docker (Laravel Sail)**: Ambiente isolado e reprodutível.
 
-## 🚀 Como Executar
-1. Suba o ambiente: `./vendor/bin/sail up -d`
-2. Instale as dependências: `./vendor/bin/sail composer install`
-3. Execute as migrations: `./vendor/bin/sail artisan migrate`
-4. Acesse a API em: `http://localhost/api`
+---
 
-## 🧪 Testes
-Para rodar a suíte de testes (CRUD completo + Integração Mockada):
+## 🚀 Como Rodar o Projeto
+
+1. **Subir os containers:**
+   ```bash
+   ./vendor/bin/sail up -d
+Configurar o Banco e Índices:
+
+Bash
+
+./vendor/bin/sail artisan migrate
+Configurar o MinIO (S3):
+
+Acesse o painel do MinIO: http://localhost:8900
+
+Credenciais: Usuário sail | Senha password
+
+Crie um bucket chamado products.
+
+📡 Endpoints e Testes de Funcionalidade
+1️⃣ CRUD de Produtos (MySQL + Sync Elastic)
+POST /api/products: Criação de produto com validação e indexação automática.
+
+PUT /api/products/{id}: Atualização com invalidação automática de cache e reindexação.
+
+GET /api/products/{id}: Busca por ID com suporte a cache (TTL 60-120s).
+
+DELETE /api/products/{id}: Remoção lógica/física com limpeza de todos os drivers.
+
+2️⃣ Busca Avançada (Elasticsearch + Redis)
+GET /api/products/search?query=Monitor
+
+Fuzzy Search: Tente buscar por "Montor" e o sistema encontrará "Monitor".
+
+Cache-Aside: A primeira busca consulta o Elastic; as subsequentes (até a próxima alteração) são servidas pelo Redis.
+
+3️⃣ Upload de Imagem (AWS S3 Simulado)
+POST /api/products/{id}/image: Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
+
+🧪 Testes Automatizados (PHPUnit)
+A suíte de testes de feature garante a integridade de todas as rotas e a persistência correta dos UUIDs.
+
+Bash
+
 ./vendor/bin/sail test tests/Feature/ProductTest.php
+Nota Técnica: Utilizamos SQLite em memória (:memory:) para a execução dos testes.
+Justificativa: Isso garante velocidade no pipeline de CI/CD, isolamento total de estado entre os testes e independe de serviços externos estarem populados.
 
+🧠 Decisões de Arquitetura (Nível Sênior)
+Service Pattern: Toda a complexidade do Elasticsearch foi encapsulada em App\Services\ElasticsearchService.
 
-##📈 Diferenciais Implementados
+Invalidação de Cache: Implementada de forma proativa. Qualquer alteração (Update/Delete) dispara um Cache::flush() para evitar dados obsoletos (stale data).
 
-Pattern Service: Lógica de Elasticsearch isolada.
+Resiliência: O sistema está preparado para falhas parciais (ex: se o Elastic estiver fora, a persistência no MySQL permanece íntegra).
 
-Cache-Aside: Invalidação de cache automática no Update/Delete.
-
-UUIDs: Segurança e facilidade em sistemas distribuídos.
-
-Testes de Feature: Cobertura total das rotas principais.
-
-
-### 2. Limpeza de Ambiente
-Remova logs e arquivos temporários que não devem ir para o avaliador:
-
-./vendor/bin/sail artisan config:clear
-./vendor/bin/sail artisan route:clear
-./vendor/bin/sail artisan cache:clear
+Cloud Ready: O uso de MinIO com o driver s3 permite que a aplicação seja migrada para a AWS real apenas alterando as variáveis de ambiente, sem mudar uma linha de código.
 
