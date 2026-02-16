@@ -21,7 +21,9 @@ Configurar o Banco e Índices:
 
 Bash
 
+   ```bash
 ./vendor/bin/sail artisan migrate
+
 Configurar o MinIO (S3):
 
 Acesse o painel do MinIO: http://localhost:8900
@@ -34,6 +36,7 @@ Crie um bucket chamado products.
 
 1️⃣ CRUD de Produtos (MySQL + Sync Elastic)
 
+   ```bash
 POST /api/products: Criação de produto com validação e indexação automática.
 
 PUT /api/products/{id}: Atualização com invalidação automática de cache e reindexação.
@@ -44,7 +47,9 @@ DELETE /api/products/{id}: Remoção lógica/física com limpeza de todos os dri
 
 
 2️⃣ Busca Avançada (Elasticsearch + Redis)
+   ```bash
 GET /api/products/search?query=Monitor
+
 
 Fuzzy Search: Tente buscar por "Montor" e o sistema encontrará "Monitor".
 
@@ -52,13 +57,13 @@ Cache-Aside: A primeira busca consulta o Elastic; as subsequentes (até a próxi
 
 
 3️⃣ Upload de Imagem (AWS S3 Simulado)
+   ```bash
 POST /api/products/{id}/image: Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
 
 🧪 Testes Automatizados (PHPUnit)
 A suíte de testes de feature garante a integridade de todas as rotas e a persistência correta dos UUIDs.
 
-Bash
-
+   ```bash
 ./vendor/bin/sail test tests/Feature/ProductTest.php
 
 
