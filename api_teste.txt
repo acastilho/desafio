@@ -1,0 +1,88 @@
+Guia de Referência: Testando a API
+
+Abaixo estão os comandos curl para testar todo o ciclo de vida do produto, incluindo a integração com Elasticsearch e Cache Redis.
+
+1. Criar um Produto (Persistence + Elastic Index)
+Este comando valida a criação no MySQL (UUID), a indexação automática no Elasticsearch e a limpeza de cache.
+
+Bash
+
+curl -X POST "http://localhost/api/products" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json" \
+     -d '{
+       "name": "Monitor Gamer Curvo 144hz",
+       "description": "Monitor de alta performance para jogos ultra-fast",
+       "sku": "MON-GAMER-777",
+       "category": "Informatica",
+       "price": 1299.90
+     }'
+
+2. Buscar Produto por ID (MySQL + Cache)
+O primeiro acesso busca no MySQL. O segundo acesso (dentro de 60s) virá do Redis.
+
+Bash
+
+# Substitua o UUID pelo retornado no comando anterior
+ID="SEU_UUID_AQUI"
+
+curl -X GET "http://localhost/api/products/$ID" \
+     -H "Accept: application/json"
+
+3. Busca Avançada (Elasticsearch + Fuzzy + Cache)
+Teste a busca inteligente. Note que mesmo com erro de digitação ("Montor"), o Elasticsearch deve encontrar o produto.
+
+Bash
+
+curl -s "http://localhost/api/products/search?query=Montor" | python3 -m json.tool
+Performance: Rode o comando duas vezes e observe a redução drástica no tempo de resposta (Cache Redis).
+
+
+4. Atualização de Produto (Sync Update + Cache Invalidation)
+Ao atualizar, o sistema deve refletir os dados no MySQL, atualizar o índice no Elastic e invalidar o cache no Redis.
+
+Bash
+
+curl -X PUT "http://localhost/api/products/$ID" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json" \
+     -d '{
+       "name": "Monitor UltraWide 4K",
+       "price": 2499.00
+     }'
+
+
+5. Upload de Imagem (Simulação S3/MinIO)
+Valida a integração com o storage e salva a URL no banco de dados.
+
+Bash
+
+curl -X POST "http://localhost/api/products/$ID/image" \
+     -H "Accept: application/json" \
+     -F "image=@/caminho/para/sua/foto.jpg"
+
+6. Deleção de Produto (Cleanup)
+Remove do MySQL (Soft Delete) e limpa o documento correspondente no Elasticsearch.
+
+Bash
+
+curl -X DELETE "http://localhost/api/products/$ID" \
+     -H "Accept: application/json"
+🧪 Executando a Suíte de Testes
+A cobertura de testes garante que as integrações críticas não sofram regressão.
+
+Bash
+
+# Executa todos os Feature Tests
+./vendor/bin/sail test tests/Feature/ProductTest.php
+
+
+
+"Por que usamos SQLite em memória nos testes?
+No arquivo .env.testing, configuramos DB_CONNECTION=sqlite e DB_DATABASE=:memory:.
+Justificativa Sênior: Isso garante que os testes sejam stateless (sem estado persistente entre execuções), extremamente rápidos e independentes da existência de um banco de dados MySQL externo, facilitando a execução em pipelines de CI/CD (GitHub Actions)."
+
+
+
+
+fim.
