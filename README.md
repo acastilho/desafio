@@ -24,6 +24,11 @@ Configurar o Banco e Índices:
 
    ./vendor/bin/sail artisan migrate
 
+Seeds
+
+  ./vendor/bin/sail artisan migrate:fresh --seed
+
+
 Configurar o MinIO (S3):
 
 Acesse o painel do MinIO: http://localhost:8900
