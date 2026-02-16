@@ -2,40 +2,72 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
+use Elastic\Elasticsearch\ClientBuilder;
 use App\Models\Product;
+use Exception;
 
 class ElasticsearchService
 {
-    protected string $baseUrl = 'http://elasticsearch:9200';
+    protected $client;
 
-    public function search($term)
+    public function __construct()
     {
-        return Http::post("{$this->baseUrl}/products/_search", [
-            'query' => [
-                'multi_match' => [
-                    'query' => $term,
-                    'fields' => ['name', 'description', 'category'],
-                    'fuzziness' => 'AUTO'
-                ]
-            ]
-        ])->json();
+        $this->client = ClientBuilder::create()
+            ->setHosts(['http://elasticsearch:9200'])
+            ->build();
     }
 
     public function indexProduct(Product $product)
     {
-        // Adicionamos ?refresh=wait_for para sincronia total na API
-        return Http::put("{$this->baseUrl}/products/_doc/{$product->id}?refresh=wait_for", [
-            'name'        => $product->name,
-            'description' => $product->description,
-            'sku'         => $product->sku,
-            'category'    => $product->category,
-            'price'       => (float) $product->price,
-        ]);
+        try {
+            return $this->client->index([
+                'index' => 'products',
+                'id'    => (string) $product->id,
+                'body'  => [
+                    'name'        => $product->name,
+                    'description' => $product->description,
+                    'sku'         => $product->sku,
+                    'category'    => $product->category,
+                    'price'       => (float) $product->price,
+                    'image_url'   => $product->image_url,
+                ],
+            ]);
+        } catch (Exception $e) {
+            \Log::error("Erro ao indexar no Elastic: " . $e->getMessage());
+        }
     }
 
-    public function deleteProduct(Product $product)
+    public function deleteProduct($id)
     {
-        return Http::delete("{$this->baseUrl}/products/_doc/{$product->id}?refresh=wait_for");
+        try {
+            return $this->client->delete([
+                'index' => 'products',
+                'id'    => (string) $id
+            ]);
+        } catch (Exception $e) {
+            // Se o índice não existir ou o ID não for encontrado, apenas ignoramos
+            \Log::warning("Elasticsearch: Tentativa de delete falhou ou índice inexistente.");
+        }
+    }
+
+    public function search($query)
+    {
+        try {
+            $params = [
+                'index' => 'products',
+                'body'  => [
+                    'query' => [
+                        'multi_match' => [
+                            'query'  => $query,
+                            'fields' => ['name', 'description', 'sku', 'category'],
+                            'fuzziness' => 'AUTO'
+                        ],
+                    ],
+                ],
+            ];
+            return $this->client->search($params);
+        } catch (Exception $e) {
+            return null;
+        }
     }
 }

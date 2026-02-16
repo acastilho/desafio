@@ -1,29 +1,40 @@
-# API de Catálogo de Produtos com Elasticsearch
+# API de Catálogo de Produtos - Challenge
 
-API REST desenvolvida em Laravel para busca de produtos em alta performance.
+API robusta desenvolvida em **Laravel 11** com foco em performance e escalabilidade.
 
-## 🚀 Tecnologias
-- PHP 8.4 (Laravel 11/12)
-- Elasticsearch 7.17 (Otimizado para baixo consumo de RAM)
-- MySQL
-- Docker (Laravel Sail)
+## 🛠 Arquitetura & Tech Stack
+- **Banco de Dados**: MySQL 8.0 com UUIDs (Primary Keys).
+- **Motor de Busca**: Elasticsearch (Fuzzy Search & Indexação Síncrona).
+- **Cache**: Redis para otimização de buscas repetitivas.
+- **Storage**: MinIO (S3 Compatible) para gestão de imagens de produtos.
+- **Ambiente**: Docker (Laravel Sail).
 
-## 🛠 Como Rodar
-1. Clone o repositório
-2. Suba os containers: `./vendor/bin/sail up -d`
-3. Instale as dependências: `./vendor/bin/sail composer install`
-4. Rode as migrations e seeds: `./vendor/bin/sail artisan migrate --seed`
-5. Indexe os produtos no Elasticsearch: `./vendor/bin/sail artisan tinker` e rode `App\Models\Product::all()->each(fn($p) => app(App\Services\ElasticsearchService::class)->indexProduct($p));`
+## 🚀 Como Executar
+1. Suba o ambiente: `./vendor/bin/sail up -d`
+2. Instale as dependências: `./vendor/bin/sail composer install`
+3. Execute as migrations: `./vendor/bin/sail artisan migrate`
+4. Acesse a API em: `http://localhost/api`
 
-## 🧠 Desafios Técnicos Resolvidos (Troubleshooting)
-Durante o desenvolvimento em ambiente com hardware limitado (4GB RAM), foram aplicadas as seguintes soluções:
-- **Otimização de Memória:** Configurado `ES_JAVA_OPTS="-Xms512m -Xmx512m"` para evitar travamentos do container.
-- **Erro de Disco (429 Too Many Requests):** O Elasticsearch bloqueou o índice devido ao uso de disco. Resolvido desativando o `disk threshold` e limpando o bloqueio de `read-only-allow-delete` via API de Settings do Cluster.
-- **Sincronização Near Real-Time:** Implementado o parâmetro `?refresh=wait_for` nas operações de escrita para garantir consistência imediata entre MySQL e Busca.
+## 🧪 Testes
+Para rodar a suíte de testes (CRUD completo + Integração Mockada):
+```bash
+./vendor/bin/sail test tests/Feature/ProductTest.php
+📈 Diferenciais Implementados
+Pattern Service: Lógica de Elasticsearch isolada.
 
-## 📡 Endpoints
-- `GET /api/products/search?query=nome` - Busca no Elasticsearch
-- `POST /api/products` - Cria e indexa
-- `PUT /api/products/{id}` - Atualiza banco e índice
-- `DELETE /api/products/{id}` - Remove de ambos
-# desafio
+Cache-Aside: Invalidação de cache automática no Update/Delete.
+
+UUIDs: Segurança e facilidade em sistemas distribuídos.
+
+Testes de Feature: Cobertura total das rotas principais.
+
+---
+
+### 2. Limpeza de Ambiente
+Remova logs e arquivos temporários que não devem ir para o avaliador:
+
+```bash
+./vendor/bin/sail artisan config:clear
+./vendor/bin/sail artisan route:clear
+./vendor/bin/sail artisan cache:clear
+

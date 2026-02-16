@@ -2,28 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Database\Factories\ProductFactory;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory;
 
-    protected $fillable = ['sku', 'name', 'description', 'price', 'category', 'status'];
+    protected $fillable = ['name', 'description', 'sku', 'category', 'price', 'image_url'];
 
-    protected $casts = [
-        'price' => 'decimal:2',
-    ];
+    // Configurações para UUID
+    protected $keyType = 'string';
+    public $incrementing = false;
 
-
-
-// Dentro da classe Product
-protected static function newFactory(): Factory
-{
-    return ProductFactory::new();
-}
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($model) {
+            if (empty($model->{$model->getKeyName()})) {
+                $model->{$model->getKeyName()} = (string) Str::uuid();
+            }
+        });
+    }
 }
