@@ -17,9 +17,11 @@ API robusta desenvolvida em **Laravel 11** com foco em performance e escalabilid
 
 ## 🧪 Testes
 Para rodar a suíte de testes (CRUD completo + Integração Mockada):
-```bash
 ./vendor/bin/sail test tests/Feature/ProductTest.php
-📈 Diferenciais Implementados
+
+
+##📈 Diferenciais Implementados
+
 Pattern Service: Lógica de Elasticsearch isolada.
 
 Cache-Aside: Invalidação de cache automática no Update/Delete.
@@ -28,12 +30,10 @@ UUIDs: Segurança e facilidade em sistemas distribuídos.
 
 Testes de Feature: Cobertura total das rotas principais.
 
----
 
 ### 2. Limpeza de Ambiente
 Remova logs e arquivos temporários que não devem ir para o avaliador:
 
-```bash
 ./vendor/bin/sail artisan config:clear
 ./vendor/bin/sail artisan route:clear
 ./vendor/bin/sail artisan cache:clear
