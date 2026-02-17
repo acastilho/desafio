@@ -114,7 +114,7 @@ curl -i -X POST "http://localhost/api/products" \
 2️⃣ Consultar com Cache (Estratégia Cache-Aside)
 A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s) será servida pelo Redis.
 
-Bash
+```bash
 
 # Substitua o ID pelo UUID retornado no passo anterior
 ID="COLE-O-UUID-AQUI"
@@ -123,7 +123,7 @@ curl -i -X GET "http://localhost/api/products/$ID" \
 3️⃣ Atualizar e Invalidar
 Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
 
-Bash
+```bash
 
 curl -i -X PUT "http://localhost/api/products/$ID" \
      -H "Content-Type: application/json" \
@@ -135,14 +135,14 @@ curl -i -X PUT "http://localhost/api/products/$ID" \
 4️⃣ Remoção Lógica (Soft Delete)
 Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache do Redis.
 
-Bash
+```bash
 
 curl -i -X DELETE "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
 5️⃣ Prova de Resiliência (Busca Elasticsearch)
 Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
 
-Bash
+```bash
 
 curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
      -H "Accept: application/json"
