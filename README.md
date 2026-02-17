@@ -22,11 +22,15 @@ API REST robusta desenvolvida com **Laravel 11**, focada em alta disponibilidade
 Configurar o Banco e Índices:
 
 
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
    ./vendor/bin/sail artisan migrate
+   </pre>
 
 Seeds
 
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
   ./vendor/bin/sail artisan migrate:fresh --seed
+  </pre>
 
 
 Configurar o MinIO (S3):
@@ -53,7 +57,10 @@ Crie um bucket chamado products.
 
 2️⃣ Busca Avançada (Elasticsearch + Redis)
 
+
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
    GET /api/search/products?q=Monitor
+   </pre>
 
 
 Fuzzy Search: Tente buscar por "Montor" e o sistema encontrará "Monitor".
@@ -63,14 +70,18 @@ Cache-Aside: A primeira busca consulta o Elastic; as subsequentes (até a próxi
 
 3️⃣ Upload de Imagem (AWS S3 Simulado)
 
-   POST /api/products/{id}/image: Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
+   Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
+   POST /api/products/{id}/image:
+   </pre>
+
 
 🧪 Testes Automatizados (PHPUnit)
 A suíte de testes de feature garante a integridade de todas as rotas e a persistência correta dos UUIDs.
 
-
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
    ./vendor/bin/sail test tests/Feature/ProductTest.php
-
+</pre>
 
 Nota Técnica: Utilizamos SQLite em memória (:memory:) para a execução dos testes.
 Justificativa: Isso garante velocidade no pipeline de CI/CD, isolamento total de estado entre os testes e independe de serviços externos estarem populados.
@@ -114,8 +125,10 @@ curl -i -X POST "http://localhost/api/products" \
        "category": "Perifericos",
        "status": "active"
      }'
+
 2️⃣ Consultar com Cache (Estratégia Cache-Aside)
 A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s) será servida pelo Redis.
+
 </pre>
 <pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
@@ -124,6 +137,7 @@ Substitua o ID pelo UUID retornado no passo anterior
 ID="COLE-O-UUID-AQUI"
 curl -i -X GET "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
+
 3️⃣ Atualizar e Invalidar
 Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
 </pre>
@@ -137,6 +151,7 @@ curl -i -X PUT "http://localhost/api/products/$ID" \
        "status": "active"
      }'
      </pre>
+
 4️⃣ Remoção Lógica (Soft Delete)
 Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache do Redis.
 
@@ -148,8 +163,8 @@ curl -i -X DELETE "http://localhost/api/products/$ID" \
 5️⃣ Prova de Resiliência (Busca Elasticsearch)
 Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
 
-<textarea readonly style="width: 100%; height: 100px; font-family: monospace; background: #2d2d2d; color: #ccc; padding: 10px; border-radius: 5px; resize: none;">
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
 curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
      -H "Accept: application/json"
-</textarea>
+</pre>
