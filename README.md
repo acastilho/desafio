@@ -98,9 +98,12 @@ O projeto conta com um pipeline de Integração Contínua que:
 
 Abaixo, a sequência de comandos para testar a consistência entre MySQL, Redis e Elasticsearch.
 
+
+<code>
+
 ### 1️⃣ Criar e Indexar
 Cria no MySQL e indexa automaticamente no Elasticsearch.
-<code>
+
 curl -i -X POST "http://localhost/api/products" \
      -H "Content-Type: application/json" \
      -H "Accept: application/json" \
@@ -116,7 +119,8 @@ A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s
 </code>
 <code>
 
-# Substitua o ID pelo UUID retornado no passo anterior
+Substitua o ID pelo UUID retornado no passo anterior
+
 ID="COLE-O-UUID-AQUI"
 curl -i -X GET "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
