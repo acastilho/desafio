@@ -126,10 +126,12 @@ curl -i -X POST "http://localhost/api/products" \
        "status": "active"
      }'
 
+
+</pre>
+
 2️⃣ Consultar com Cache (Estratégia Cache-Aside)
 A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s) será servida pelo Redis.
 
-</pre>
 <pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
 Substitua o ID pelo UUID retornado no passo anterior
@@ -137,16 +139,18 @@ Substitua o ID pelo UUID retornado no passo anterior
 ID="COLE-O-UUID-AQUI"
 IMAGE="COLE-IMAGE-AQUI"
 
-curl -i -X GET "http://localhost/api/products/$ID" \
+     curl -i -X GET "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
 
    curl -i -X POST "http://localhost/api/products/$ID" \
    -H "Accept: application/json" \
    -F "image=@$IMAGE"
+   
+</pre>
 
 3️⃣ Atualizar e Invalidar
 Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
-</pre>
+
 <pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
 curl -i -X PUT "http://localhost/api/products/$ID" \
