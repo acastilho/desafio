@@ -15,8 +15,9 @@ API REST robusta desenvolvida com **Laravel 11**, focada em alta disponibilidade
 ## 🚀 Como Rodar o Projeto
 
 1. **Subir os containers:**
-   
+   <pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
    ./vendor/bin/sail up -d
+   </ṕre>
 
 
 Configurar o Banco e Índices:
@@ -110,9 +111,10 @@ O projeto conta com um pipeline de Integração Contínua que:
 Abaixo, a sequência de comandos para testar a consistência entre MySQL, Redis e Elasticsearch.
 
 
-<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
+
 
 ### 1️⃣ Criar e Indexar
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 Cria no MySQL e indexa automaticamente no Elasticsearch.
 
 curl -i -X POST "http://localhost/api/products" \
