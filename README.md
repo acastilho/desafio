@@ -1,156 +1,112 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Documentação API - Catálogo de Produtos</title>
-    <style>
-        :root {
-            --bg-color: #f4f7f6;
-            --text-color: #333;
-            --container-bg: #ffffff;
-            --code-bg: #1e1e1e;
-            --header-code: #323232;
-            --accent-color: #4caf50;
-            --primary-blue: #2196F3;
-        }
+# API de Catálogo de Produtos - Desafio Técnico (Sênior)
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-        }
+API REST robusta desenvolvida com **Laravel 11**, focada em alta disponibilidade, performance de busca e escalabilidade.
 
-        .main-container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: var(--container-bg);
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
+## 🛠 Tech Stack e Infraestrutura
+- **PHP 8.2+** & **Laravel 11**
+- **MySQL 8**: Persistência relacional com uso de **UUID** como Primary Key.
+- **Elasticsearch**: Motor de busca para filtros avançados e busca textual (Fuzzy Search).
+- **Redis**: Camada de cache para resultados de busca e detalhes de produtos.
+- **MinIO (S3 Compatible)**: Object Storage para armazenamento de imagens, simulando ambiente AWS.
+- **Docker (Laravel Sail)**: Ambiente isolado e reprodutível.
 
-        h1 { border-bottom: 2px solid var(--accent-color); padding-bottom: 10px; color: #2c3e50; }
-        h2 { margin-top: 40px; color: #2c3e50; border-left: 5px solid var(--accent-color); padding-left: 15px; }
-        h3 { margin-top: 30px; color: #444; }
+---
 
-        ul { padding-left: 20px; }
-        li { margin-bottom: 8px; }
+## 🚀 Como Rodar o Projeto
 
-        hr { border: 0; height: 1px; background: #ddd; margin: 40px 0; }
+1. **Subir os containers:**
+   
+   ./vendor/bin/sail up -d
 
-        /* Code Block Styles */
-        .code-container {
-            background-color: var(--code-bg);
-            border-radius: 8px;
-            overflow: hidden;
-            margin: 20px 0;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
 
-        .code-header {
-            background-color: var(--header-code);
-            padding: 8px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+Configurar o Banco e Índices:
 
-        .language-label {
-            color: #aaa;
-            font-size: 12px;
-            text-transform: uppercase;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
 
-        .copy-button {
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 5px 15px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
+   ./vendor/bin/sail artisan migrate
 
-        .copy-button:hover { background-color: #45a049; transform: translateY(-1px); }
-        .copy-button:active { transform: translateY(0); }
+Seeds
 
-        pre {
-            margin: 0;
-            padding: 20px;
-            color: #dcdcdc;
-            overflow-x: auto;
-            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-            font-size: 14px;
-            line-height: 1.5;
-        }
+  ./vendor/bin/sail artisan migrate:fresh --seed
 
-        .note {
-            background: #fff9c4;
-            padding: 15px;
-            border-left: 6px solid #fbc02d;
-            border-radius: 4px;
-            margin: 20px 0;
-        }
-    </style>
-</head>
-<body>
 
-<div class="main-container">
-    <h1>API de Catálogo de Produtos - Desafio Técnico (Sênior)</h1>
-    <p>API REST robusta desenvolvida com <strong>Laravel 11</strong>, focada em alta disponibilidade, performance de busca e escalabilidade.</p>
+Configurar o MinIO (S3):
 
-    <h2>🛠 Tech Stack e Infraestrutura</h2>
-    <ul>
-        <li><strong>PHP 8.2+ & Laravel 11</strong></li>
-        <li><strong>MySQL 8</strong>: Persistência relacional com uso de <strong>UUID</strong> como Primary Key.</li>
-        <li><strong>Elasticsearch</strong>: Motor de busca para filtros avançados e busca textual (Fuzzy Search).</li>
-        <li><strong>Redis</strong>: Camada de cache para resultados de busca e detalhes de produtos.</li>
-        <li><strong>MinIO (S3 Compatible)</strong>: Object Storage para imagens.</li>
-        <li><strong>Docker (Laravel Sail)</strong>: Ambiente isolado.</li>
-    </ul>
+Acesse o painel do MinIO: http://localhost:8900
 
-    <hr>
+Credenciais: Usuário sail | Senha password
 
-    <h2>🚀 Como Rodar o Projeto</h2>
-    
-    <p>1. Subir os containers:</p>
-    <div class="code-container">
-        <div class="code-header">
-            <span class="language-label">Bash</span>
-            <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-        </div>
-        <pre><code>./vendor/bin/sail up -d</code></pre>
+Crie um bucket chamado products.
+
+📡 Endpoints e Testes de Funcionalidade
+
+1️⃣ CRUD de Produtos (MySQL + Sync Elastic)
+
+
+   POST /api/products: Criação de produto com validação e indexação automática.
+
+   PUT /api/products/{id}: Atualização com invalidação automática de cache e reindexação.
+
+   GET /api/products/{id}: Busca por ID com suporte a cache (TTL 60-120s).
+
+   DELETE /api/products/{id}: Remoção lógica/física com limpeza de todos os drivers.
+
+
+2️⃣ Busca Avançada (Elasticsearch + Redis)
+
+   GET /api/search/products?q=Monitor
+
+
+Fuzzy Search: Tente buscar por "Montor" e o sistema encontrará "Monitor".
+
+Cache-Aside: A primeira busca consulta o Elastic; as subsequentes (até a próxima alteração) são servidas pelo Redis.
+
+
+3️⃣ Upload de Imagem (AWS S3 Simulado)
+
+   POST /api/products/{id}/image: Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
+
+🧪 Testes Automatizados (PHPUnit)
+A suíte de testes de feature garante a integridade de todas as rotas e a persistência correta dos UUIDs.
+
+
+   ./vendor/bin/sail test tests/Feature/ProductTest.php
+
+
+Nota Técnica: Utilizamos SQLite em memória (:memory:) para a execução dos testes.
+Justificativa: Isso garante velocidade no pipeline de CI/CD, isolamento total de estado entre os testes e independe de serviços externos estarem populados.
+
+
+🧠 Decisões de Arquitetura
+
+Service Pattern: Toda a complexidade do Elasticsearch foi encapsulada em App\Services\ElasticsearchService.
+
+Invalidação de Cache: Implementada de forma proativa. Qualquer alteração (Update/Delete) dispara um Cache::flush() para evitar dados obsoletos (stale data).
+
+Resiliência: O sistema está preparado para falhas parciais (ex: se o Elastic estiver fora, a persistência no MySQL permanece íntegra).
+
+Cloud Ready: O uso de MinIO com o driver s3 permite que a aplicação seja migrada para a AWS real apenas alterando as variáveis de ambiente, sem mudar uma linha de código.
+
+
+## 🛠 CI/CD (GitHub Actions)
+O projeto conta com um pipeline de Integração Contínua que:
+- Sobe containers temporários de **MySQL, Redis e Elasticsearch** no ambiente do GitHub.
+- Instala dependências e valida a sintaxe do PHP.
+- Executa a suíte de testes automatizados a cada `push` ou `pull request`.
+
+
+## 🚀 Ciclo de Vida do Produto (Exemplos Práticos)
+
+Abaixo, a sequência de comandos para testar a consistência entre MySQL, Redis e Elasticsearch.
+
+### 1️⃣ Criar e Indexar
+Cria no MySQL e indexa automaticamente no Elasticsearch.
+<div class="code-container">
+    <div class="code-header">
+        <span class="language-label">Bash</span>
+        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
     </div>
-
-    <p>2. Configurar Banco e Índices:</p>
-    <div class="code-container">
-        <div class="code-header">
-            <span class="language-label">Bash</span>
-            <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-        </div>
-        <pre><code>./vendor/bin/sail artisan migrate
-./vendor/bin/sail artisan migrate:fresh --seed</code></pre>
-    </div>
-
-    <hr>
-
-    <h2>🚀 Ciclo de Vida do Produto (Exemplos Práticos)</h2>
-
-    <h3>1️⃣ Criar e Indexar</h3>
-    <div class="code-container">
-        <div class="code-header">
-            <span class="language-label">cURL</span>
-            <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-        </div>
-        <pre><code>curl -i -X POST "http://localhost/api/products" \
+    <pre><code>
+curl -i -X POST "http://localhost/api/products" \
      -H "Content-Type: application/json" \
      -H "Accept: application/json" \
      -d '{
@@ -159,77 +115,62 @@
        "price": 450.00,
        "category": "Perifericos",
        "status": "active"
-     }'</code></pre>
+     }'
+2️⃣ Consultar com Cache (Estratégia Cache-Aside)
+A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s) será servida pelo Redis.
+</code>
+<div class="code-container">
+    <div class="code-header">
+        <span class="language-label">Bash</span>
+        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
     </div>
+    <pre><code>
 
-    <h3>2️⃣ Consultar com Cache</h3>
-    <div class="code-container">
-        <div class="code-header">
-            <span class="language-label">cURL</span>
-            <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-        </div>
-        <pre><code># Substitua o ID pelo UUID retornado no passo anterior
-ID="78a37e50-f4c1-4a75-aa7d-b5daf05616ef"
+# Substitua o ID pelo UUID retornado no passo anterior
+ID="COLE-O-UUID-AQUI"
 curl -i -X GET "http://localhost/api/products/$ID" \
-     -H "Accept: application/json"</code></pre>
+     -H "Accept: application/json"
+3️⃣ Atualizar e Invalidar
+Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
+</code>
+<div class="code-container">
+    <div class="code-header">
+        <span class="language-label">Bash</span>
+        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
     </div>
+    <pre><code>
 
-    <h3>3️⃣ Atualizar e Invalidar</h3>
-    <div class="code-container">
-        <div class="code-header">
-            <span class="language-label">cURL</span>
-            <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-        </div>
-        <pre><code>curl -i -X PUT "http://localhost/api/products/$ID" \
+curl -i -X PUT "http://localhost/api/products/$ID" \
      -H "Content-Type: application/json" \
      -H "Accept: application/json" \
      -d '{
        "price": 399.90,
        "status": "active"
-     }'</code></pre>
+     }'
+     </code>
+4️⃣ Remoção Lógica (Soft Delete)
+Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache do Redis.
+
+<div class="code-container">
+    <div class="code-header">
+        <span class="language-label">Bash</span>
+        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
     </div>
+    <pre><code>
 
-    <h3>4️⃣ Remoção Lógica (Soft Delete)</h3>
-    <div class="code-container">
-        <div class="code-header">
-            <span class="language-label">cURL</span>
-            <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-        </div>
-        <pre><code>curl -i -X DELETE "http://localhost/api/products/$ID" \
-     -H "Accept: application/json"</code></pre>
+curl -i -X DELETE "http://localhost/api/products/$ID" \
+     -H "Accept: application/json"
+     </code>
+5️⃣ Prova de Resiliência (Busca Elasticsearch)
+Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
+
+<div class="code-container">
+    <div class="code-header">
+        <span class="language-label">Bash</span>
+        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
     </div>
+    <pre><code>
 
-    <h3>5️⃣ Prova de Resiliência (Busca Elasticsearch)</h3>
-    <div class="code-container">
-        <div class="code-header">
-            <span class="language-label">cURL</span>
-            <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-        </div>
-        <pre><code>curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
-     -H "Accept: application/json"</code></pre>
-    </div>
-
-</div>
-
-<script>
-    function copyCode(button) {
-        const container = button.closest('.code-container');
-        const code = container.querySelector('code').innerText.trim();
-
-        navigator.clipboard.writeText(code).then(() => {
-            const originalText = button.innerText;
-            button.innerText = "Copiado!";
-            button.style.backgroundColor = "#2196F3";
-
-            setTimeout(() => {
-                button.innerText = originalText;
-                button.style.backgroundColor = "#4caf50";
-            }, 2000);
-        }).catch(err => {
-            console.error('Falha ao copiar:', err);
-        });
-    }
-</script>
-
-</body>
-</html>
+curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
+     -H "Accept: application/json"
+</code>
