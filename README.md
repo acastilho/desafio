@@ -135,12 +135,14 @@ A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s
 Substitua o ID pelo UUID retornado no passo anterior
 
 ID="COLE-O-UUID-AQUI"
+IMAGE="COLE-IMAGE-AQUI"
+
 curl -i -X GET "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
 
    curl -i -X POST "http://localhost/api/products/$ID" \
    -H "Accept: application/json" \
-   -F "image=@/home/xx/Desktop/olhos.jpg"
+   -F "image=@$IMAGE"
 
 3️⃣ Atualizar e Invalidar
 Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
