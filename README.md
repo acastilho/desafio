@@ -99,7 +99,7 @@ O projeto conta com um pipeline de Integração Contínua que:
 Abaixo, a sequência de comandos para testar a consistência entre MySQL, Redis e Elasticsearch.
 
 
-<code>
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
 ### 1️⃣ Criar e Indexar
 Cria no MySQL e indexa automaticamente no Elasticsearch.
@@ -116,8 +116,8 @@ curl -i -X POST "http://localhost/api/products" \
      }'
 2️⃣ Consultar com Cache (Estratégia Cache-Aside)
 A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s) será servida pelo Redis.
-</code>
-<code>
+</pre>
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
 Substitua o ID pelo UUID retornado no passo anterior
 
@@ -126,8 +126,8 @@ curl -i -X GET "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
 3️⃣ Atualizar e Invalidar
 Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
-</code>
-<code>
+</pre>
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
 curl -i -X PUT "http://localhost/api/products/$ID" \
      -H "Content-Type: application/json" \
@@ -136,20 +136,20 @@ curl -i -X PUT "http://localhost/api/products/$ID" \
        "price": 399.90,
        "status": "active"
      }'
-     </code>
+     </pre>
 4️⃣ Remoção Lógica (Soft Delete)
 Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache do Redis.
 
-<code>
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
 curl -i -X DELETE "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
-     </code>
+     </pre>
 5️⃣ Prova de Resiliência (Busca Elasticsearch)
 Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
 
-<code>
+<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
 
 curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
      -H "Accept: application/json"
-</code>
+</pre>
