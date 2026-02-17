@@ -1,82 +1,151 @@
-API de Catálogo de Produtos - Desafio Técnico (Sênior)
-API REST robusta desenvolvida com Laravel 11, focada em alta disponibilidade, performance de busca e escalabilidade.
+# API de Catálogo de Produtos - Desafio Técnico (Sênior)
 
-Tech Stack e Infraestrutura
-PHP 8.2+ & Laravel 11
+API REST robusta desenvolvida com **Laravel 11**, focada em alta disponibilidade, performance de busca e escalabilidade.
 
-MySQL 8: Persistência relacional com uso de UUID como Primary Key.
+## 🛠 Tech Stack e Infraestrutura
+- **PHP 8.2+** & **Laravel 11**
+- **MySQL 8**: Persistência relacional com uso de **UUID** como Primary Key.
+- **Elasticsearch**: Motor de busca para filtros avançados e busca textual (Fuzzy Search).
+- **Redis**: Camada de cache para resultados de busca e detalhes de produtos.
+- **MinIO (S3 Compatible)**: Object Storage para armazenamento de imagens, simulando ambiente AWS.
+- **Docker (Laravel Sail)**: Ambiente isolado e reprodutível.
 
-Elasticsearch: Motor de busca para filtros avançados e busca textual (Fuzzy Search).
+---
 
-Redis: Camada de cache para resultados de busca e detalhes de produtos.
+## 🚀 Como Rodar o Projeto
 
-MinIO (S3 Compatible): Object Storage para armazenamento de imagens, simulando ambiente AWS.
+1. **Subir os containers:**
+   
+   ./vendor/bin/sail up -d
 
-Docker (Laravel Sail): Ambiente isolado e reprodutível.
-
-Como Rodar o Projeto
-Subir os containers:
-./vendor/bin/sail up -d
 
 Configurar o Banco e Índices:
-./vendor/bin/sail artisan migrate
 
-Popular Dados (Seeds):
-./vendor/bin/sail artisan migrate:fresh --seed
+
+   ./vendor/bin/sail artisan migrate
+
+Seeds
+
+  ./vendor/bin/sail artisan migrate:fresh --seed
+
 
 Configurar o MinIO (S3):
+
 Acesse o painel do MinIO: http://localhost:8900
+
 Credenciais: Usuário sail | Senha password
+
 Crie um bucket chamado products.
 
-Endpoints e Testes de Funcionalidade
-CRUD de Produtos (MySQL + Sync Elastic)
+📡 Endpoints e Testes de Funcionalidade
 
-POST /api/products: Criação de produto com validação e indexação automática.
+1️⃣ CRUD de Produtos (MySQL + Sync Elastic)
 
-PUT /api/products/{id}: Atualização com invalidação automática de cache e reindexação.
 
-GET /api/products/{id}: Busca por ID com suporte a cache (TTL 60-120s).
+   POST /api/products: Criação de produto com validação e indexação automática.
 
-DELETE /api/products/{id}: Remoção lógica (Soft Delete) com limpeza de todos os drivers.
+   PUT /api/products/{id}: Atualização com invalidação automática de cache e reindexação.
 
-Busca Avançada (Elasticsearch + Redis)
+   GET /api/products/{id}: Busca por ID com suporte a cache (TTL 60-120s).
 
-GET /api/search/products?q=Monitor
+   DELETE /api/products/{id}: Remoção lógica/física com limpeza de todos os drivers.
 
-Fuzzy Search: Busca tolerante a erros ortográficos (ex: "Montor").
 
-Cache-Aside: A primeira busca consulta o Elastic; as subsequentes são servidas pelo Redis.
+2️⃣ Busca Avançada (Elasticsearch + Redis)
 
-Upload de Imagem (AWS S3 Simulado)
+   GET /api/search/products?q=Monitor
 
-POST /api/products/{id}/image: Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
 
-Testes Automatizados (PHPUnit)
+Fuzzy Search: Tente buscar por "Montor" e o sistema encontrará "Monitor".
+
+Cache-Aside: A primeira busca consulta o Elastic; as subsequentes (até a próxima alteração) são servidas pelo Redis.
+
+
+3️⃣ Upload de Imagem (AWS S3 Simulado)
+
+   POST /api/products/{id}/image: Faz o upload do arquivo para o MinIO e salva a URL pública no banco de dados.
+
+🧪 Testes Automatizados (PHPUnit)
 A suíte de testes de feature garante a integridade de todas as rotas e a persistência correta dos UUIDs.
 
-Comando: ./vendor/bin/sail test tests/Feature/ProductTest.php
 
-Nota Técnica: Utilizamos SQLite em memória (:memory:) para a execução dos testes. Isso garante velocidade no pipeline de CI/CD, isolamento total de estado entre os testes e independe de serviços externos estarem populados.
+   ./vendor/bin/sail test tests/Feature/ProductTest.php
 
-Decisões de Arquitetura
+
+Nota Técnica: Utilizamos SQLite em memória (:memory:) para a execução dos testes.
+Justificativa: Isso garante velocidade no pipeline de CI/CD, isolamento total de estado entre os testes e independe de serviços externos estarem populados.
+
+
+🧠 Decisões de Arquitetura
+
 Service Pattern: Toda a complexidade do Elasticsearch foi encapsulada em App\Services\ElasticsearchService.
 
-Invalidação de Cache: Implementada de forma proativa. Qualquer alteração (Update/Delete) dispara a limpeza automática para evitar dados obsoletos (stale data).
+Invalidação de Cache: Implementada de forma proativa. Qualquer alteração (Update/Delete) dispara um Cache::flush() para evitar dados obsoletos (stale data).
 
 Resiliência: O sistema está preparado para falhas parciais (ex: se o Elastic estiver fora, a persistência no MySQL permanece íntegra).
 
-Cloud Ready: O uso de MinIO com o driver s3 permite que a aplicação seja migrada para a AWS real apenas alterando as variáveis de ambiente.
+Cloud Ready: O uso de MinIO com o driver s3 permite que a aplicação seja migrada para a AWS real apenas alterando as variáveis de ambiente, sem mudar uma linha de código.
 
-Ciclo de Vida do Produto (Exemplos cURL)
-Criar e Indexar:
-curl -i -X POST "http://localhost/api/products" -H "Content-Type: application/json" -H "Accept: application/json" -d '{"name":"Teclado","sku":"TEC-2026","price":450.00,"category":"Perifericos","status":"active"}'
 
-Consultar com Cache:
-curl -i -X GET "http://localhost/api/products/ID_AQUI" -H "Accept: application/json"
+## 🛠 CI/CD (GitHub Actions)
+O projeto conta com um pipeline de Integração Contínua que:
+- Sobe containers temporários de **MySQL, Redis e Elasticsearch** no ambiente do GitHub.
+- Instala dependências e valida a sintaxe do PHP.
+- Executa a suíte de testes automatizados a cada `push` ou `pull request`.
 
-Atualizar e Invalidar:
-curl -i -X PUT "http://localhost/api/products/ID_AQUI" -H "Content-Type: application/json" -H "Accept: application/json" -d '{"price":399.90,"status":"active"}'
 
-Remover (Soft Delete):
-curl -i -X DELETE "http://localhost/api/products/ID_AQUI" -H "Accept: application/json"
+## 🚀 Ciclo de Vida do Produto (Exemplos Práticos)
+
+Abaixo, a sequência de comandos para testar a consistência entre MySQL, Redis e Elasticsearch.
+
+### 1️⃣ Criar e Indexar
+Cria no MySQL e indexa automaticamente no Elasticsearch.
+<code>
+curl -i -X POST "http://localhost/api/products" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json" \
+     -d '{
+       "name": "Teclado Mecânico RGB",
+       "sku": "TEC-RGB-2024",
+       "price": 450.00,
+       "category": "Perifericos",
+       "status": "active"
+     }'
+2️⃣ Consultar com Cache (Estratégia Cache-Aside)
+A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s) será servida pelo Redis.
+</code>
+<code>
+
+# Substitua o ID pelo UUID retornado no passo anterior
+ID="COLE-O-UUID-AQUI"
+curl -i -X GET "http://localhost/api/products/$ID" \
+     -H "Accept: application/json"
+3️⃣ Atualizar e Invalidar
+Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
+</code>
+<code>
+
+curl -i -X PUT "http://localhost/api/products/$ID" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json" \
+     -d '{
+       "price": 399.90,
+       "status": "active"
+     }'
+     </code>
+4️⃣ Remoção Lógica (Soft Delete)
+Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache do Redis.
+
+<code>
+
+curl -i -X DELETE "http://localhost/api/products/$ID" \
+     -H "Accept: application/json"
+     </code>
+5️⃣ Prova de Resiliência (Busca Elasticsearch)
+Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
+
+<code>
+
+curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
+     -H "Accept: application/json"
+</code>
