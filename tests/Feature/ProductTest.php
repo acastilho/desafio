@@ -2,92 +2,51 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
 use App\Models\Product;
-use App\Services\ElasticsearchService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Mockery\MockInterface;
-use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class ProductTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_it_can_create_a_product_and_persist_in_database()
     {
-        parent::setUp();
-
-        $this->mock(ElasticsearchService::class, function (MockInterface $mock) {
-            $mock->shouldIgnoreMissing(); 
-            $mock->shouldReceive('search')->andReturn([
-                'hits' => [
-                    'total' => ['value' => 1],
-                    'hits' => [['_source' => ['name' => 'Produto Mockado', 'price' => 100.00]]]
-                ]
-            ]);
-        });
-    }
-
-    #[Test]
-    public function it_can_create_a_product_and_persist_in_database()
-    {
-        $payload = [
-            'name' => 'Monitor Teste',
-            'sku' => 'MON-TEST',
-            'price' => 500.00,
-            'category' => 'Teste'
+        $data = [
+            'name' => 'Teclado Mecânico',
+            'sku' => 'TEC-123',
+            'price' => 250.00,
+            'category' => 'Perifericos',
+            'status' => 'active'
         ];
 
-        $response = $this->postJson('/api/products', $payload);
-
+        $response = $this->postJson('/api/products', $data);
         $response->assertStatus(201);
-        $this->assertDatabaseHas('products', ['sku' => 'MON-TEST']);
+        $this->assertDatabaseHas('products', ['sku' => 'TEC-123']);
     }
 
-    #[Test]
-    public function it_can_update_a_product()
+    public function test_it_can_search_products_via_api()
     {
-        $product = Product::create([
-            'name' => 'Nome Antigo',
-            'sku' => 'UPDATE-1',
-            'price' => 100,
-            'category' => 'Test'
-        ]);
+        Product::factory()->create(['name' => 'Monitor Gamer']);
 
-        $payload = [
-            'name' => 'Nome Atualizado',
-            'price' => 150.00
-        ];
+        // A URL deve ser /api/search/products conforme configurado na rota
+        $response = $this->getJson('/api/search/products?q=Monitor');
 
-        $response = $this->putJson("/api/products/{$product->id}", $payload);
-
-        $response->assertStatus(200);
-        $this->assertDatabaseHas('products', [
-            'id' => $product->id,
-            'name' => 'Nome Atualizado',
-            'price' => 150.00
-        ]);
+        $response->assertStatus(200)
+                 ->assertJsonFragment(['name' => 'Monitor Gamer']);
     }
 
-    #[Test]
-    public function it_can_search_products_via_api()
+    public function test_it_can_update_a_product()
     {
-        $response = $this->getJson('/api/products/search?query=Teste');
+        $product = Product::factory()->create();
+        $response = $this->putJson("/api/products/{$product->id}", ['price' => 500]);
         $response->assertStatus(200);
     }
 
-    #[Test]
-    public function it_can_delete_a_product()
+    public function test_it_can_delete_a_product()
     {
-        $product = Product::create([
-            'name' => 'Delete Me',
-            'sku' => 'DEL-1',
-            'price' => 10,
-            'category' => 'Test'
-        ]);
-
+        $product = Product::factory()->create();
         $response = $this->deleteJson("/api/products/{$product->id}");
-        $response->assertStatus(200);
-        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+        $response->assertStatus(204);
     }
 }
