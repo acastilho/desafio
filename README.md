@@ -53,7 +53,7 @@ Crie um bucket chamado products.
 
 2️⃣ Busca Avançada (Elasticsearch + Redis)
 
-   GET /api/products/search?query=Monitor
+   GET /api/search/products?q=Monitor
 
 
 Fuzzy Search: Tente buscar por "Montor" e o sistema encontrará "Monitor".
@@ -92,4 +92,58 @@ O projeto conta com um pipeline de Integração Contínua que:
 - Sobe containers temporários de **MySQL, Redis e Elasticsearch** no ambiente do GitHub.
 - Instala dependências e valida a sintaxe do PHP.
 - Executa a suíte de testes automatizados a cada `push` ou `pull request`.
+
+
+## 🚀 Ciclo de Vida do Produto (Exemplos Práticos)
+
+Abaixo, a sequência de comandos para testar a consistência entre MySQL, Redis e Elasticsearch.
+
+### 1️⃣ Criar e Indexar
+Cria no MySQL e indexa automaticamente no Elasticsearch.
+```bash
+curl -i -X POST "http://localhost/api/products" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json" \
+     -d '{
+       "name": "Teclado Mecânico RGB",
+       "sku": "TEC-RGB-2024",
+       "price": 450.00,
+       "category": "Perifericos",
+       "status": "active"
+     }'
+2️⃣ Consultar com Cache (Estratégia Cache-Aside)
+A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s) será servida pelo Redis.
+
+Bash
+
+# Substitua o ID pelo UUID retornado no passo anterior
+ID="COLE-O-UUID-AQUI"
+curl -i -X GET "http://localhost/api/products/$ID" \
+     -H "Accept: application/json"
+3️⃣ Atualizar e Invalidar
+Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
+
+Bash
+
+curl -i -X PUT "http://localhost/api/products/$ID" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json" \
+     -d '{
+       "price": 399.90,
+       "status": "active"
+     }'
+4️⃣ Remoção Lógica (Soft Delete)
+Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache do Redis.
+
+Bash
+
+curl -i -X DELETE "http://localhost/api/products/$ID" \
+     -H "Accept: application/json"
+5️⃣ Prova de Resiliência (Busca Elasticsearch)
+Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
+
+Bash
+
+curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
+     -H "Accept: application/json"
 

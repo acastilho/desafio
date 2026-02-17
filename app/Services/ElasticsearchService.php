@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Log;
 use Elastic\Elasticsearch\ClientBuilder;
 use App\Models\Product;
 use Exception;
