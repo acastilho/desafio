@@ -100,12 +100,7 @@ Abaixo, a sequência de comandos para testar a consistência entre MySQL, Redis 
 
 ### 1️⃣ Criar e Indexar
 Cria no MySQL e indexa automaticamente no Elasticsearch.
-<div class="code-container">
-    <div class="code-header">
-        <span class="language-label">Bash</span>
-        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-    </div>
-    <pre><code>
+<code>
 curl -i -X POST "http://localhost/api/products" \
      -H "Content-Type: application/json" \
      -H "Accept: application/json" \
@@ -119,12 +114,7 @@ curl -i -X POST "http://localhost/api/products" \
 2️⃣ Consultar com Cache (Estratégia Cache-Aside)
 A primeira execução busca no MySQL e popula o Redis. A segunda (dentro de 120s) será servida pelo Redis.
 </code>
-<div class="code-container">
-    <div class="code-header">
-        <span class="language-label">Bash</span>
-        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-    </div>
-    <pre><code>
+<code>
 
 # Substitua o ID pelo UUID retornado no passo anterior
 ID="COLE-O-UUID-AQUI"
@@ -133,12 +123,7 @@ curl -i -X GET "http://localhost/api/products/$ID" \
 3️⃣ Atualizar e Invalidar
 Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
 </code>
-<div class="code-container">
-    <div class="code-header">
-        <span class="language-label">Bash</span>
-        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-    </div>
-    <pre><code>
+<code>
 
 curl -i -X PUT "http://localhost/api/products/$ID" \
      -H "Content-Type: application/json" \
@@ -151,12 +136,7 @@ curl -i -X PUT "http://localhost/api/products/$ID" \
 4️⃣ Remoção Lógica (Soft Delete)
 Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache do Redis.
 
-<div class="code-container">
-    <div class="code-header">
-        <span class="language-label">Bash</span>
-        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-    </div>
-    <pre><code>
+<code>
 
 curl -i -X DELETE "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
@@ -164,12 +144,7 @@ curl -i -X DELETE "http://localhost/api/products/$ID" \
 5️⃣ Prova de Resiliência (Busca Elasticsearch)
 Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
 
-<div class="code-container">
-    <div class="code-header">
-        <span class="language-label">Bash</span>
-        <button class="copy-button" onclick="copyCode(this)">Copiar</button>
-    </div>
-    <pre><code>
+<code>
 
 curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
      -H "Accept: application/json"
