@@ -148,8 +148,8 @@ curl -i -X DELETE "http://localhost/api/products/$ID" \
 5️⃣ Prova de Resiliência (Busca Elasticsearch)
 Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
 
-<pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
+<textarea readonly style="width: 100%; height: 100px; font-family: monospace; background: #2d2d2d; color: #ccc; padding: 10px; border-radius: 5px; resize: none;">
 
 curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
      -H "Accept: application/json"
-</pre>
+</textarea>
