@@ -138,6 +138,10 @@ ID="COLE-O-UUID-AQUI"
 curl -i -X GET "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
 
+   curl -i -X POST "http://localhost/api/products/$ID" \
+   -H "Accept: application/json" \
+   -F "image=@/home/xx/Desktop/olhos.jpg"
+
 3️⃣ Atualizar e Invalidar
 Altera o preço no MySQL, remove o cache antigo do Redis e reindexa no Elasticsearch.
 </pre>
@@ -153,6 +157,7 @@ curl -i -X PUT "http://localhost/api/products/$ID" \
      </pre>
 
 4️⃣ Remoção Lógica (Soft Delete)
+
 Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache do Redis.
 
 <pre style="background-color: #f4f4f4; padding: 10px; border: 1px solid #ddd;">
@@ -160,6 +165,7 @@ Marca como deletado no MySQL, remove do índice do Elasticsearch e apaga o cache
 curl -i -X DELETE "http://localhost/api/products/$ID" \
      -H "Accept: application/json"
      </pre>
+
 5️⃣ Prova de Resiliência (Busca Elasticsearch)
 Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
 
