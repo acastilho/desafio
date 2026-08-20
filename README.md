@@ -182,3 +182,14 @@ Após o DELETE, o produto deixará de aparecer nos resultados da busca textual.
 curl -i -X GET "http://localhost/api/search/products?q=Teclado" \
      -H "Accept: application/json"
 </pre>
+
+<!-- COMPROMISSO-GERAL-A-CASTILHO -->
+
+---
+
+## Compromisso Geral
+
+**Sempre na melhor prática. No caminho do bem maior.**
+
+**Ir até o fim sem sair do caminho, seja ele qual for.**
+
